@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e6a55">
+<title>Make a Hayley Williams Ticket</title>
+<meta name="description" content="No more paper tickets? Make your own Hayley Williams Show ticket stub. Pick your stripe colour, seat, date and city, and save it as a ticket or a phone story.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* Same toolbox as the Ms.Williams poster maker: green cutting mat, paper-strip buttons on top,
+   the ticket in the middle, one dark options bar for the open tool, labelled tool tabs at the bottom.
+   The ticket is the final artwork (Working Files/HW_Ticket Stub.ai): photo, lace trims and title are the
+   extracted assets placed exactly as in Illustrator. Fans change only the stripe colour, their seat,
+   the city and an optional date. Drawn on a canvas in artboard points (2162.1 x 744.127) and saved at
+   2x as a PNG, or placed on a 9:16 phone story. One deliberate cutting-mat look, no dark variant. */
+:root {
+  color-scheme: light;
+  --mat: #2e6a55;
+  --mat-line: rgba(255, 255, 255, .14);
+  --mat-line-strong: rgba(255, 255, 255, .3);
+  --mat-mark: #f3d65d;
+  --ink: #1d1b1b;
+  --pink: #f49ac1;
+  --sheet: #fff5f8;
+  --bar: #1d1b1b;
+  --display: 'Ms.Williams Shadow', 'Ms.Williams', sans-serif;
+  --label: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@font-face { font-family: 'Ms.Williams Shadow'; src: url(fonts/MsWilliamsShadow-Regular.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Geist'; src: url(fonts/Geist-Medium.woff2) format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'Geist Mono'; src: url(fonts/GeistMono-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  color: var(--ink); font: 700 12px/1.3 var(--label); touch-action: manipulation;
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-line-strong) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--mat-line-strong) 1.5px, transparent 1.5px),
+    linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position: 18px 18px;
+}
+.app { height: 100svh; display: flex; flex-direction: column; padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+button, select, input { font: inherit; color: inherit; }
+
+/* top bar */
+.top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+h1 { margin: 0; font: 400 clamp(20px, 6vw, 30px)/1 var(--display); transform: rotate(-2deg); white-space: nowrap; }
+.strip {
+  font: 700 11px/1 var(--label); letter-spacing: .02em; text-transform: uppercase; color: var(--ink);
+  border: 0; cursor: pointer; padding: 9px 10px; min-height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  background: url(assets/paper-strip.webp) center / 100% 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); position: relative;
+}
+.strip:active { transform: translateY(1px) scale(.98); }
+.size { justify-self: start; }
+.size select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; text-transform: uppercase; padding: 0 14px 0 0; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-size: 5px 5px; background-position: right 4px center, right 0 center; background-repeat: no-repeat; }
+.save { justify-self: end; background: var(--pink); border-radius: 3px; }
+.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.strip .ico { width: 14px; height: 14px; }
+
+/* the ticket */
+.stagewrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 10px 0 6px; }
+.stagebox { position: relative; }
+.deco { position: absolute; pointer-events: none; user-select: none; z-index: 2; width: 64px; left: -26px; top: -30px; transform: rotate(-12deg); }
+#ticket { position: relative; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
+#status { flex: none; min-height: 1.4em; text-align: center; color: #fff; font-size: 11px; padding: 0 16px 6px; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+
+/* options bar */
+.bar { flex: none; align-self: center; width: calc(100% - 20px); max-width: 560px; background: var(--bar); color: #fff;
+  border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+.bar > small { text-align: center; font-size: 10px; opacity: .75; text-transform: uppercase; letter-spacing: .05em; }
+.group { display: grid; gap: 8px; }
+.opts { display: flex; gap: 2px; justify-content: center; flex-wrap: wrap; }
+.opt { position: relative; border: 0; background: transparent; color: #fff; border-radius: 8px; padding: 6px 4px; min-width: 54px; min-height: 44px; cursor: pointer;
+  display: inline-grid; justify-items: center; align-content: center; gap: 3px; font-size: 9.5px; text-transform: uppercase; letter-spacing: .03em; }
+.opt:hover { background: rgba(255,255,255,.08); }
+.opt:disabled { opacity: .35; cursor: default; background: transparent; }
+.opt input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.opt:focus-within { outline: 2px dashed var(--mat-mark); outline-offset: 2px; }
+.zoom { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.zoom span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.zoom input { flex: 1; accent-color: var(--pink); }
+.opt:focus-visible, .tab:focus-visible, .strip:focus-visible, .swatch:focus-visible { outline: 2px dashed var(--mat-mark); outline-offset: 2px; }
+
+.fields { display: grid; gap: 6px; }
+.fields.cols3 { grid-template-columns: repeat(3, 1fr); }
+.field { display: grid; gap: 3px; min-width: 0; }
+.field span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.prefixed { display: flex; align-items: center; background: #fff5f8; border-radius: 8px; color: var(--ink); }
+.prefixed b { padding-left: 10px; font: 700 16px/1 var(--label); opacity: .55; white-space: nowrap; }
+.field input { width: 100%; min-width: 0; border: 0; border-radius: 8px; padding: 9px 10px; background: #fff5f8; color: var(--ink); font: 700 16px/1.1 var(--label); }
+.prefixed input { background: transparent; padding-left: 8px; }
+.field input:focus, .prefixed:focus-within { outline: 2px solid var(--pink); outline-offset: 1px; }
+.prefixed input:focus { outline: 0; }
+
+.chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.chip { font: 700 10px/1 var(--label); text-transform: uppercase; letter-spacing: .04em; color: #fff; background: rgba(255,255,255,.12);
+  border: 2px solid rgba(255,255,255,.45); border-radius: 999px; padding: 9px 12px; min-height: 36px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
+.chip:focus-visible { outline: 2px dashed var(--mat-mark); outline-offset: 2px; }
+.swatches { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 6px 0; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; padding: 0; cursor: pointer; flex: none; }
+.swatch[aria-pressed="true"] { transform: scale(1.2); box-shadow: 0 0 0 2px var(--pink); }
+
+/* tool tabs */
+.tabs { flex: none; margin-top: 8px; background: var(--sheet); border-radius: 16px 16px 0 0; box-shadow: 0 -4px 14px rgba(0,0,0,.2);
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  display: flex; justify-content: center; gap: 2px; }
+.tab { flex: 1; max-width: 110px; border: 0; background: transparent; color: #6a5a5e; border-radius: 10px; padding: 7px 0 6px; cursor: pointer; display: grid; justify-items: center; gap: 3px;
+  font-size: clamp(8.5px, 2.5vw, 10px); text-transform: uppercase; letter-spacing: .02em; }
+.tab[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.tab[aria-pressed="true"] .ico { color: #d0457f; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-stripes" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 5v14M10 5v14M17 5v14"/></symbol>
+    <symbol id="i-seat" viewBox="0 0 24 24"><path d="M6 11V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5M4 11h16v5H4zM6 16v4M18 16v4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></symbol>
+    <symbol id="i-pin"viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v10" stroke-dasharray="2 2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <div class="top">
+    <label class="strip size"><svg class="ico"><use href="#i-ticket"/></svg>
+      <select id="format" aria-label="Save as">
+        <option value="ticket">Ticket</option>
+        <option value="story">Story</option>
+      </select>
+    </label>
+    <h1>Make a ticket</h1>
+    <button class="strip save" type="button" id="save"><svg class="ico"><use href="#i-save"/></svg>Save</button>
+  </div>
+
+  <div class="stagewrap" id="stagewrap">
+    <div class="stagebox" id="stagebox">
+      <img class="deco" src="assets/star.webp" alt="">
+      <canvas id="ticket" aria-label="Your ticket. Tap the stripes, your seat or the city to change them."></canvas>
+    </div>
+  </div>
+  <div id="status" role="status"></div>
+
+  <div class="bar" id="bar">
+    <small id="barTitle">Tap the ticket or pick a tool</small>
+
+    <div class="group" data-for="stripes" hidden>
+      <div class="swatches" id="bands" role="group" aria-label="Stripe colour"></div>
+    </div>
+
+    <div class="group" data-for="seat" hidden>
+      <div class="chips" role="group" aria-label="Ticket type">
+        <button class="chip" type="button" data-seating="seated">Seated</button>
+        <button class="chip" type="button" data-seating="ga">General admission</button>
+        <button class="chip" type="button" data-seating="pit">Pit</button>
+      </div>
+      <div class="fields cols3" id="seatedFields">
+        <label class="field"><span>Section</span><input data-key="sec" maxlength="6" autocomplete="off"></label>
+        <label class="field"><span>Row</span><input data-key="row" maxlength="4" autocomplete="off"></label>
+        <label class="field"><span>Seat</span><input data-key="seat" maxlength="4" autocomplete="off"></label>
+      </div>
+    </div>
+
+    <div class="group" data-for="date" hidden>
+      <div class="fields">
+        <label class="field"><span>Date (optional)</span><input data-key="date" maxlength="24" autocomplete="off" placeholder="September 6"></label>
+      </div>
+    </div>
+
+    <div class="group" data-for="city" hidden>
+      <div class="fields">
+        <label class="field"><span>Location</span>
+          <span class="prefixed"><b>LIVE IN</b><input data-key="city" maxlength="26" autocomplete="off" placeholder="Raleigh, NC" aria-label="Live in"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="group" data-for="photo" hidden>
+      <div class="opts">
+        <label class="opt"><svg class="ico"><use href="#i-photo"/></svg>New photo<input type="file" accept="image/*" id="upload" aria-label="Choose a photo"></label>
+        <button class="opt" type="button" id="original"><svg class="ico"><use href="#i-reset"/></svg>Original</button>
+      </div>
+      <label class="zoom" id="zoomRow"><span>Zoom</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label>
+    </div>
+
+    <div class="opts" data-for="none">
+      <button class="opt" type="button" id="reset"><svg class="ico"><use href="#i-reset"/></svg>Start over</button>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Tools">
+    <button class="tab" type="button" data-tab="photo" aria-pressed="false"><svg class="ico"><use href="#i-photo"/></svg>Photo</button>
+    <button class="tab" type="button" data-tab="stripes" aria-pressed="false"><svg class="ico"><use href="#i-stripes"/></svg>Stripes</button>
+    <button class="tab" type="button" data-tab="seat" aria-pressed="false"><svg class="ico"><use href="#i-seat"/></svg>Seat</button>
+    <button class="tab" type="button" data-tab="date" aria-pressed="false"><svg class="ico"><use href="#i-cal"/></svg>Date</button>
+    <button class="tab" type="button" data-tab="city" aria-pressed="false"><svg class="ico"><use href="#i-pin"/></svg>Location</button>
+  </nav>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- the ticket, in artboard points (Working Files/HW_Ticket Stub.ai) ---------- */
+const W = 2162.1, H = 744.127;
+const COL = { left: [0, 101.287], seat: [101.287, 262.162], photo: [262.162, 1900.938], city: [1900.938, 2061.813], right: [2061.813, W] };
+const CREAM = '#fff1de', INK = '#000000', DESIGN_PINK = '#ff94c1', LACE_PINK = '#f49ac1';
+// where Illustrator puts the pictures: PDF matrices (y up) and clip rects [x, y, w, h], straight from the .ai
+const PHOTO = { m: [2093.0792999, 0, 0, 1177.3571062, 15.7248972, -213.4249054], clip: [262.162, 0.132, 1638.776, 743.863] };
+const LACE = [
+  { m: [0, 1082.827446, 2547.8292847, 0.0000001, -192.3650875, 404.2722477], clip: [260.852, 581.484, 1641.395, 162.511] },   // top
+  { m: [0, -1082.827446, 2547.8292847, -0.0000001, -192.3650875, 339.7233578], clip: [260.852, 0, 1641.395, 162.512] },      // bottom
+];
+const TITLE_BOX = [472.005, 121.29, 1234.914, 471.091];     // title.svg viewBox, already in top-down points
+const STORY = { w: 1080, h: 1920 };
+const ACUMIN = '"Archivo Black", "Arial Black", sans-serif';   // stand-in for Acumin (Adobe Fonts), stretched to the design's widths
+const GEIST = '"Geist", "Helvetica Neue", Arial, sans-serif';
+const BANDS = [DESIGN_PINK, '#f6c12e', '#8fb8ef', '#c9b3f2', '#7fd1b9', '#ff8a4c', '#e5484d', '#1d1b1b'];
+
+const DEFAULTS = { band: DESIGN_PINK, seating: 'seated', sec: '110', row: 'M', seat: '06', date: '', city: 'Raleigh, NC' };
+const STORE = 'hw-ticket-v3';
+let state = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && typeof s === 'object') return { ...DEFAULTS, ...s }; } catch { /* private window */ }
+  return { ...DEFAULTS };
+}
+let saveTimer = 0;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* storage off */ } }, 250); }
+
+const canvas = $('ticket'), ctx = canvas.getContext('2d');
+let format = 'ticket', tab = null;
+const status = t => { $('status').textContent = t; };
+
+/* ---------- images ---------- */
+const img = {};
+function loadImg(key, src) { return new Promise(res => { const i = new Image(); i.onload = () => { img[key] = i; res(); }; i.onerror = res; i.src = src; }); }
+async function loadTitle() {                               // give the SVG a big intrinsic size so it stays sharp when saved at 2x
+  try {
+    const txt = (await (await fetch('assets/title.svg')).text()).replace('<svg ', `<svg width="${TITLE_BOX[2] * 3}" height="${TITLE_BOX[3] * 3}" `);
+    await loadImg('title', URL.createObjectURL(new Blob([txt], { type: 'image/svg+xml' })));
+  } catch { await loadImg('title', 'assets/title.svg'); }
+}
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+let lace = null;                                           // the lace recoloured to go with the stripes
+function laceFor(color) {
+  if (!img.lace) return null;
+  if (lace && lace.color === color) return lace.c;
+  const c = makeCanvas(img.lace.width, img.lace.height), g = c.getContext('2d');
+  g.drawImage(img.lace, 0, 0);
+  if (color !== LACE_PINK) { g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); }
+  lace = { color, c }; return c;
+}
+
+/* ---------- your own photo behind the lace ---------- */
+// it always covers the photo area; drag to move, slider / pinch / scroll to zoom. Kept on the device (downscaled) between visits.
+const AREA = { x: PHOTO.clip[0], y: H - PHOTO.clip[1] - PHOTO.clip[3], w: PHOTO.clip[2], h: PHOTO.clip[3] };
+const PHOTO_STORE = 'hw-ticket-photo';
+let mine = null;                                           // { img, zoom, ox, oy }
+function mineRect() {
+  const i = mine.img, k = Math.max(AREA.w / i.width, AREA.h / i.height) * mine.zoom, w = i.width * k, h = i.height * k;
+  const mx = (w - AREA.w) / 2, my = (h - AREA.h) / 2;
+  mine.ox = Math.max(-mx, Math.min(mx, mine.ox)); mine.oy = Math.max(-my, Math.min(my, mine.oy));
+  return { x: AREA.x + (AREA.w - w) / 2 + mine.ox, y: AREA.y + (AREA.h - h) / 2 + mine.oy, w, h };
+}
+function drawMine(g) {
+  const r = mineRect();
+  g.save(); g.beginPath(); g.rect(AREA.x, AREA.y, AREA.w, AREA.h); g.clip();
+  g.drawImage(mine.img, r.x, r.y, r.w, r.h); g.restore();
+}
+function setZoom(z) { if (!mine) return; mine.zoom = Math.max(1, Math.min(4, z)); $('zoom').value = mine.zoom; draw(); }
+let mineTimer = 0;
+function saveMine() {
+  clearTimeout(mineTimer);
+  mineTimer = setTimeout(() => {
+    try {
+      if (!mine) { localStorage.removeItem(PHOTO_STORE); return; }
+      if (!mine.data) {                                    // a smaller copy so it fits in browser storage
+        const k = Math.min(1, 1800 / Math.max(mine.img.width, mine.img.height)), c = makeCanvas(mine.img.width * k, mine.img.height * k);
+        c.getContext('2d').drawImage(mine.img, 0, 0, c.width, c.height); mine.data = c.toDataURL('image/jpeg', .85);
+      }
+      localStorage.setItem(PHOTO_STORE, JSON.stringify({ data: mine.data, zoom: mine.zoom, ox: mine.ox, oy: mine.oy }));
+    } catch { /* storage full or off: the photo just won't be remembered */ }
+  }, 300);
+}
+function restoreMine() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(PHOTO_STORE)); } catch { /* none */ }
+  if (!s || !s.data) return Promise.resolve();
+  return new Promise(res => { const i = new Image(); i.onload = () => { mine = { img: i, data: s.data, zoom: s.zoom || 1, ox: s.ox || 0, oy: s.oy || 0 }; refresh(); res(); }; i.onerror = res; i.src = s.data; });
+}
+$('upload').addEventListener('change', e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 4000 / Math.max(im.width, im.height)), c = makeCanvas(im.width * k, im.height * k);   // plenty for the 2x save
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    mine = { img: c, zoom: 1, ox: 0, oy: 0 };
+    refresh(); draw(); saveMine();
+    status('Drag your photo on the ticket to move it. Zoom with the slider, pinch or scroll.');
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); status('That file couldn’t be opened. Try a JPG or PNG.'); };
+  im.src = url;
+});
+$('original').onclick = () => { mine = null; saveMine(); refresh(); draw(); status('Back to the original photo.'); };
+$('zoom').addEventListener('input', e => { setZoom(+e.target.value); saveMine(); });
+
+/* ---------- helpers ---------- */
+function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function lum(hex) { const [r, g, b] = rgb(hex); return (.299 * r + .587 * g + .114 * b) / 255; }
+const on = bg => lum(bg) < .45 ? '#fff' : INK;
+function tint(hex, k) { return '#' + rgb(hex).map(v => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0')).join(''); }
+function cover(g, i, x, y, w, h) { if (!i) return; const k = Math.max(w / i.width, h / i.height), iw = i.width * k, ih = i.height * k; g.drawImage(i, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+function placed(g, i, m, clip) {                          // draw an image the way the PDF does: unit square through matrix m, clipped
+  if (!i) return;
+  g.save(); g.transform(1, 0, 0, -1, 0, H);                // PDF space (y up)
+  g.beginPath(); g.rect(...clip); g.clip();
+  g.transform(...m); g.transform(1, 0, 0, -1, 0, 1);
+  g.drawImage(i, 0, 0, 1, 1);
+  g.restore();
+}
+// vertical text reading bottom to top, baseline on x, centred on cy.
+// ref + refW: the design's own string and its width, so the stand-in font is stretched to match the artwork.
+function vtext(g, s, x, cy, { font, size, ref, refW, maxLen, color = INK, track = 0 }) {
+  if (!s) return;
+  g.save(); g.font = `${size}px ${font}`;
+  const width = t => [...t].reduce((a, c) => a + g.measureText(c).width, 0) + track * size * ([...t].length - 1);
+  const k0 = ref ? refW / width(ref) : 1, w = width(s);
+  const k = Math.min(k0, maxLen / Math.max(1, w));
+  g.translate(x, cy); g.rotate(-Math.PI / 2); g.scale(k, 1);
+  g.fillStyle = color; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  let cx = -w / 2;
+  [...s].forEach(c => { g.fillText(c, cx, 0); cx += g.measureText(c).width + track * size; });
+  g.restore();
+}
+const LBL = (ref, refW) => ({ font: ACUMIN, size: 44.47, ref, refW, track: .04 });
+const VAL = { font: GEIST, size: 55.59, track: .02 };
+
+/* ---------- drawing ---------- */
+function renderTicket(g) {
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  const band = state.band, bandText = on(band);
+  if (mine) drawMine(g); else placed(g, img.photo, PHOTO.m, PHOTO.clip);
+  g.fillStyle = band; [COL.left, COL.right].forEach(([a, b]) => g.fillRect(a, 0, b - a, H));
+  g.fillStyle = CREAM; [COL.seat, COL.city].forEach(([a, b]) => g.fillRect(a, 0, b - a, H));
+  const laceImg = laceFor(band === DESIGN_PINK ? LACE_PINK : band);
+  LACE.forEach(l => placed(g, laceImg, l.m, l.clip));
+  if (img.title) g.drawImage(img.title, ...TITLE_BOX);
+
+  // seat: labels on the left stripe, values in the cream column
+  if (state.seating === 'seated') {
+    [['SEC', state.sec, 609.0, 111.6, 600.1], ['ROW', state.row, 378.9, 131.7, 369.9], ['SEAT', state.seat, 154.6, 131.5, 138.3]].forEach(([l, v, ly, lw, vy]) => {
+      vtext(g, l, 63.51, ly, { ...LBL(l, lw), maxLen: 200, color: bandText });
+      vtext(g, (v || '').toUpperCase(), 198.71, vy, { ...VAL, maxLen: 190 });
+    });
+  } else {
+    vtext(g, 'GENERAL ADMISSION', 63.51, H / 2, { ...LBL('SEAT', 131.5), maxLen: H - 90, color: bandText });
+    vtext(g, state.seating === 'pit' ? 'PIT' : 'FLOOR', 198.71, H / 2, { ...VAL, maxLen: H - 90 });
+  }
+  // location column: "LIVE IN <city>", and the date beside it when there is one
+  const city = (state.city || '').trim().toUpperCase(), date = (state.date || '').trim().toUpperCase();
+  const live = LBL('LIVE IN RALEIGH, NC', 578.3);
+  if (city) vtext(g, 'LIVE IN ' + city, date ? 1971 : 1994.24, 370.8, { ...live, maxLen: H - 90 });
+  if (date) vtext(g, date, city ? 2027 : 1994.24, 370.8, { ...live, maxLen: H - 90 });
+  vtext(g, 'ADMIT ONE', 2128.44, 371.7, { ...VAL, maxLen: H - 90, color: bandText });
+  g.restore();
+}
+// story: the ticket stood on end on crumpled paper tinted from the stripe colour
+const storyK = 1640 / W;
+function storyMatrix() { return new DOMMatrix().translate(STORY.w / 2, STORY.h / 2).rotate(-86).scale(storyK).translate(-W / 2, -H / 2); }
+function renderStory(g) {
+  g.fillStyle = state.band === '#1d1b1b' ? '#2b2727' : tint(state.band, .45); g.fillRect(0, 0, STORY.w, STORY.h);
+  if (img.paper) { g.save(); g.globalCompositeOperation = 'multiply'; cover(g, img.paper, 0, 0, STORY.w, STORY.h); g.restore(); }
+  g.save(); g.setTransform(g.getTransform().multiply(storyMatrix()));
+  g.save(); g.shadowColor = 'rgba(0,0,0,.32)'; g.shadowBlur = 50; g.shadowOffsetX = 18; g.fillStyle = CREAM; g.fillRect(0, 0, W, H); g.restore();
+  renderTicket(g);
+  g.restore();
+}
+function viewMatrix() {
+  const base = new DOMMatrix().scale(canvas.width / (format === 'story' ? STORY.w : W));
+  return format === 'story' ? base.multiply(storyMatrix()) : base;
+}
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (format === 'story') { ctx.setTransform(canvas.width / STORY.w, 0, 0, canvas.width / STORY.w, 0, 0); renderStory(ctx); }
+  else { ctx.setTransform(viewMatrix()); renderTicket(ctx); }
+}
+
+/* ---------- sizing ---------- */
+function fit() {
+  const wrap = $('stagewrap').getBoundingClientRect();
+  const aw = format === 'story' ? STORY.w : W, ah = format === 'story' ? STORY.h : H;
+  const w = Math.max(120, Math.min(wrap.width - 40, format === 'story' ? 420 : 1100, (wrap.height - 24) * aw / ah));
+  $('stagebox').style.width = w + 'px'; $('stagebox').style.height = w * ah / aw + 'px';
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * ah / aw * dpr);
+  draw();
+}
+$('format').addEventListener('change', e => {
+  format = e.target.value; fit();
+  status(format === 'story' ? 'Story: 1080 × 1920, ready for Instagram or your lock screen.' : 'Ticket: saves as a 4324 × 1488 PNG.');
+});
+
+/* ---------- options bar ---------- */
+const TITLES = { none: 'Tap any part of the ticket to change it', photo: 'Your photo · drag it on the ticket to move it',stripes: 'Stripe colour', seat: 'Your seat', date: 'Show date (optional)', city: 'Where you saw it' };
+BANDS.forEach(c => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.style.background = c;
+  b.dataset.color = c; b.setAttribute('aria-label', 'Stripe colour ' + c);
+  b.onclick = () => { state.band = c; changed(); };
+  $('bands').appendChild(b);
+});
+document.querySelectorAll('[data-key]').forEach(inp => {
+  inp.value = state[inp.dataset.key] ?? '';
+  inp.addEventListener('input', () => { state[inp.dataset.key] = inp.value; changed(); });
+});
+function refresh() {
+  const which = tab || 'none';
+  document.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== which; });
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+  $('barTitle').textContent = TITLES[which];
+  document.querySelectorAll('#bands .swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === state.band)));
+  document.querySelectorAll('[data-seating]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.seating === state.seating)));
+  $('seatedFields').hidden = state.seating !== 'seated';
+  $('zoomRow').hidden = !mine; $('original').disabled = !mine;
+  if (mine) $('zoom').value = mine.zoom;
+}
+document.querySelectorAll('[data-seating]').forEach(b => b.onclick = () => { state.seating = b.dataset.seating; changed(); });
+function changed() { refresh(); draw(); persist(); }
+function openTab(id, focus) {
+  tab = id; refresh(); draw();
+  const first = id && document.querySelector(`[data-for="${id}"] input`);
+  if (first && focus && !first.closest('[hidden]')) first.focus();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openTab(tab === b.dataset.tab ? null : b.dataset.tab, true));
+$('reset').onclick = () => {
+  if (!confirm('Start over with the original ticket? Your changes will be cleared.')) return;
+  state = { ...DEFAULTS }; mine = null; saveMine();
+  document.querySelectorAll('[data-key]').forEach(inp => { inp.value = state[inp.dataset.key] ?? ''; });
+  status('Back to the original ticket.'); changed();
+};
+
+/* ---------- tap the ticket to edit that part ---------- */
+function regionTab(p) {
+  if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) return null;
+  if (p.x < COL.seat[1]) return 'seat';
+  if (p.x >= COL.city[0] && p.x < COL.city[1]) return 'city';
+  if (p.x >= COL.right[0]) return 'stripes';
+  return 'photo';
+}
+const scene = e => {
+  const r = canvas.getBoundingClientRect();
+  return viewMatrix().inverse().transformPoint(new DOMPoint((e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height));
+};
+// one finger / mouse: tap opens the tool for that part, drag moves your photo; two fingers pinch-zoom it
+const pts = new Map();
+let gesture = null;
+canvas.addEventListener('pointerdown', e => {
+  try { canvas.setPointerCapture(e.pointerId); } catch { /* gone */ }
+  const p = scene(e); pts.set(e.pointerId, p);
+  if (pts.size === 1) gesture = { kind: 'tap', sx: p.x, sy: p.y, ox: mine ? mine.ox : 0, oy: mine ? mine.oy : 0, onPhoto: regionTab(p) === 'photo' };
+  else if (pts.size === 2 && mine) { const [a, b] = [...pts.values()]; gesture = { kind: 'pinch', d: Math.hypot(b.x - a.x, b.y - a.y), z0: mine.zoom }; }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId) || !gesture) return;
+  const p = scene(e); pts.set(e.pointerId, p);
+  if (gesture.kind === 'pinch' && pts.size >= 2) {
+    const [a, b] = [...pts.values()]; setZoom(gesture.z0 * Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, gesture.d)); return;
+  }
+  const dx = p.x - gesture.sx, dy = p.y - gesture.sy;
+  if (gesture.kind === 'tap' && Math.hypot(dx, dy) > 12 && gesture.onPhoto && mine) gesture.kind = 'drag';
+  if (gesture.kind === 'drag') { mine.ox = gesture.ox + dx; mine.oy = gesture.oy + dy; draw(); }
+});
+function endPointer(e) {
+  if (!pts.has(e.pointerId)) return;
+  const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+  if (gesture && gesture.kind === 'tap' && e.type === 'pointerup') {
+    const t = regionTab(p);
+    if (t) openTab(t, t !== 'photo' && matchMedia('(pointer: fine)').matches);
+    if (t === 'photo' && !mine) status('Tap New photo to put your own picture behind the lace.');
+  }
+  if (gesture && gesture.kind !== 'tap') saveMine();
+  gesture = null;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', e => {
+  if (!mine || regionTab(scene(e)) !== 'photo') return;
+  e.preventDefault(); setZoom(mine.zoom * Math.exp(-e.deltaY * .0015)); saveMine();
+}, { passive: false });
+
+/* ---------- saving ---------- */
+async function saveBlob(name, blob, type) {
+  const file = new File([blob], name, { type });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); status('Saved. Tag it #MsWilliamsFont ♥'); return; }
+    catch (err) { if (err && err.name === 'AbortError') { status(''); return; } }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  status('Downloading ' + name + '…');
+}
+$('save').onclick = () => {
+  status('Printing your ticket…');
+  let out;
+  if (format === 'story') { out = makeCanvas(STORY.w, STORY.h); renderStory(out.getContext('2d')); }
+  else { out = makeCanvas(W * 2, H * 2); const g = out.getContext('2d'); g.scale(2, 2); renderTicket(g); }
+  const slug = (state.city || 'show').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'show';
+  out.toBlob(b => b ? saveBlob(`hayley-ticket-${slug}${format === 'story' ? '-story' : ''}.png`, b, 'image/png') : status('Couldn’t make the image. Try again.'), 'image/png');
+};
+
+/* ---------- start ---------- */
+new ResizeObserver(fit).observe($('stagewrap'));
+refresh(); fit();
+Promise.all([
+  loadImg('photo', 'assets/photo.jpg'), loadImg('lace', 'assets/lace.png'), loadImg('paper', 'assets/poster-paper.webp'), loadTitle(), restoreMine(),
+  ...['44px "Archivo Black"', '55px "Geist"'].map(f => document.fonts.load(f).catch(() => null)),
+]).then(draw);
+document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
